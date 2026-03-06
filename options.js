@@ -739,6 +739,19 @@ document.addEventListener('DOMContentLoaded', async function() {
                         max_tokens: 10
                     })
                 });
+            } else if (provider === 'glm') {
+                response = await fetch('https://open.bigmodel.cn/api/paas/v4/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: 'glm-4-flash',
+                        messages: [{ role: 'user', content: 'Test' }],
+                        max_tokens: 10
+                    })
+                });
             }
 
             if (response.ok) {

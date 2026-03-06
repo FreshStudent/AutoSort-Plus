@@ -644,7 +644,7 @@ async function analyzeEmailContent(emailContent) {
 
         } else if (provider === 'mistral') {
             console.log("Making API request to Mistral...");
-            
+
             await updateNotification(
                 notificationId,
                 "AutoSort+ AI Analysis",
@@ -659,6 +659,29 @@ async function analyzeEmailContent(emailContent) {
                 },
                 body: JSON.stringify({
                     model: 'mistral-small-latest',
+                    messages: [{ role: 'user', content: prompt }],
+                    max_tokens: 50,
+                    temperature: 0.2
+                })
+            });
+
+        } else if (provider === 'glm') {
+            console.log("Making API request to ZhipuAI GLM...");
+
+            await updateNotification(
+                notificationId,
+                "AutoSort+ AI Analysis",
+                "Analyzing email content with GLM..."
+            );
+
+            response = await fetch('https://open.bigmodel.cn/api/paas/v4/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${apiKeyToUse}`
+                },
+                body: JSON.stringify({
+                    model: 'glm-4-flash',
                     messages: [{ role: 'user', content: prompt }],
                     max_tokens: 50,
                     temperature: 0.2
@@ -796,7 +819,7 @@ async function analyzeEmailContent(emailContent) {
                     label = tryTrim(candidate.content.parts[0].text);
                 }
             }
-        } else if (provider === 'openai' || provider === 'groq' || provider === 'mistral') {
+        } else if (provider === 'openai' || provider === 'groq' || provider === 'mistral' || provider === 'glm') {
             if (data.choices && data.choices.length > 0) {
                 label = tryTrim(data.choices[0].message?.content || data.choices[0].text);
             }
